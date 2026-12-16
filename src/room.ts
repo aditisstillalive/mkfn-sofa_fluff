@@ -1,6 +1,6 @@
 // room.ts — the living room set: striped wall, wood floor, navy rug, the
-// "GOOD BOY" portrait, and the coral polka-dot sofa with its empty cushion slot.
-import { Canvas, type Poly, type RGB, hex, mix, rect, ellipse, blob, linear, radial, path, rng, circles, hole } from './raster.ts';
+// NO DOGS ON SOFA house-rules sign, and the coral polka-dot sofa with its empty cushion slot.
+import { Canvas, type Poly, type RGB, hex, mix, rect, ellipse, blob, linear, radial, path, rng, circles, hole, stroke } from './raster.ts';
 import { INK, inked, outline, line, softShadow, softPaint, clipped } from './toon.ts';
 import { drawText } from './lettering.ts';
 
@@ -93,35 +93,39 @@ export function drawRugBorder(cv: Canvas): void {
   ring(500, 122, 8, hex('#d9e3ef'), 0.55);
 }
 
-/** Framed portrait of the dog with a halo, captioned GOOD BOY: the dog's own PR. */
-export function drawPortrait(cv: Canvas): void {
-  const x = 92, y = 58, w = 200, h = 214;
-  softShadow(cv, [rect(x + 8, y + 12, w, h)], 12, 0.35);
-  inked(cv, rect(x, y, w, h), linear(x, y, x + w, y + h, [[0, hex('#e9b65a')], [1, hex('#b07a2c')]]), 4);
-  inked(cv, rect(x + 16, y + 16, w - 32, h - 58), radial(x + w / 2, y + 80, 140, [[0, hex('#fff6dc')], [1, hex('#f0d9a8')]]), 3);
-  // halo
-  const hx = x + w / 2, hy = y + 44;
-  softPaint(cv, [ellipse(hx, hy, 46, 12)], 8, hex('#fff1a0'), 0.9);
-  cv.fill([ellipse(hx, hy, 40, 10), hole(ellipse(hx, hy, 32, 6))], hex('#f2c230'));
-  outline(cv, ellipse(hx, hy, 40, 10), 2.2);
-  // little front-facing golden head, eyes up to heaven
-  const fx = hx, fy = y + 104;
-  const earL = blob([fx - 40, fy - 26, fx - 58, fy + 6, fx - 50, fy + 40, fx - 32, fy + 20]);
-  const earR = blob([fx + 40, fy - 26, fx + 58, fy + 6, fx + 50, fy + 40, fx + 32, fy + 20]);
-  inked(cv, earL, hex('#c47f2e'), 2.6);
-  inked(cv, earR, hex('#c47f2e'), 2.6);
-  inked(cv, blob([fx, fy - 46, fx + 38, fy - 26, fx + 36, fy + 16, fx + 20, fy + 40, fx, fy + 46, fx - 20, fy + 40, fx - 36, fy + 16, fx - 38, fy - 26]), radial(fx - 10, fy - 20, 70, [[0, hex('#f6c878')], [1, hex('#de9b45')]]), 3);
-  inked(cv, ellipse(fx, fy + 24, 20, 15), hex('#f7dfae'), 2.2);
-  cv.fill([ellipse(fx, fy + 14, 8, 6)], INK);
-  // eyes rolled upward, pious
-  for (const s of [-1, 1]) {
-    inked(cv, ellipse(fx + s * 15, fy - 6, 7.5, 8), hex('#ffffff'), 1.8);
-    cv.fill([ellipse(fx + s * 15, fy - 10.5, 3.6, 3.6)], INK);
+/** Enamel house-rules sign: a sofa icon under a red prohibition slash, NO DOGS ON SOFA. */
+export function drawNoDogsSign(cv: Canvas): void {
+  const x = 98, y = 56, w = 196, h = 228, r = 18;
+  const plate = (x0: number, y0: number, x1: number, y1: number, k: number): Poly => path(
+    `M${x0 + k},${y0} L${x1 - k},${y0} Q${x1},${y0} ${x1},${y0 + k} L${x1},${y1 - k} Q${x1},${y1} ${x1 - k},${y1} ` +
+    `L${x0 + k},${y1} Q${x0},${y1} ${x0},${y1 - k} L${x0},${y0 + k} Q${x0},${y0} ${x0 + k},${y0} Z`)[0];
+  softShadow(cv, [plate(x + 8, y + 12, x + w + 8, y + h + 12, r)], 12, 0.35);
+  inked(cv, plate(x, y, x + w, y + h, r), linear(x, y, x + w, y + h, [[0, hex('#fffdf4')], [1, hex('#ece4d2')]]), 4);
+  inked(cv, plate(x + 9, y + 9, x + w - 9, y + h - 9, r - 7), hex('#fffaf0'), 2.4, hex('#c8303a'));
+  for (const [sx, sy] of [[x + 22, y + 22], [x + w - 22, y + 22], [x + 22, y + h - 22], [x + w - 22, y + h - 22]]) {
+    inked(cv, ellipse(sx, sy, 5, 5), hex('#c9c2b4'), 1.6);
+    line(cv, [sx - 3, sy - 2, sx + 3, sy + 2], 1.4);
   }
-  line(cv, [fx - 6, fy + 30, fx, fy + 34, fx + 6, fy + 30], 2.4);
-  // brass plaque
-  inked(cv, rect(x + 34, y + h - 36, w - 68, 24), linear(0, y + h - 36, 0, y + h - 12, [[0, hex('#f6dc8a')], [1, hex('#c99b3c')]]), 2.4);
-  drawText(cv, 'GOOD BOY', x + w / 2, y + h - 17, { size: 13, color: INK, align: 'center', weight: 2.3, seed: 3 });
+  // the icon: a little sofa, struck out
+  const cx = x + w / 2, cy = y + 92, R = 64;
+  const S = hex('#3a2a24');
+  // classic pictogram: tall back, two seat cushions, rolled arms, stubby legs
+  cv.fill([
+    plate(cx - 36, cy - 30, cx + 36, cy + 0, 9),
+    plate(cx - 37, cy + 4, cx - 1.5, cy + 20, 4),
+    plate(cx + 1.5, cy + 4, cx + 37, cy + 20, 4),
+    plate(cx - 56, cy - 8, cx - 40, cy + 26, 8),
+    plate(cx + 40, cy - 8, cx + 56, cy + 26, 8),
+    rect(cx - 52, cy + 24, 34 + 70, 6),
+    rect(cx - 50, cy + 28, 8, 10), rect(cx + 42, cy + 28, 8, 10),
+  ], S);
+  const red = hex('#d7262e');
+  cv.fill([ellipse(cx, cy, R, R), hole(ellipse(cx, cy, R - 12, R - 12))], red);
+  const d = (R - 7) * Math.SQRT1_2;
+  cv.fill(stroke([cx - d, cy - d, cx + d, cy + d], 12), red);
+  // the rule, in plain words
+  drawText(cv, 'NO DOGS', cx, y + h - 50, { size: 24, color: INK, align: 'center', weight: 3.6, seed: 4 });
+  drawText(cv, 'ON SOFA', cx, y + h - 20, { size: 24, color: INK, align: 'center', weight: 3.6, seed: 5 });
 }
 
 export type SofaGeom = { seatTop: number; slotX0: number; slotX1: number };

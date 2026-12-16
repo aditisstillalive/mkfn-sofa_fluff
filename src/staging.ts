@@ -1,33 +1,35 @@
-// staging.ts — editorial-cartoon cues laid over the scene: the speech balloon
-// with the denial, and yellow evidence tents marking the crime scene.
-import { Canvas, hex, blob, linear, path } from './raster.ts';
+// staging.ts — editorial-cartoon cues laid over the scene: innocence twinkles,
+// the whistled notes of denial, and yellow evidence tents marking the crime scene.
+import { Canvas, hex, linear, path, ellipse, stroke, curve } from './raster.ts';
 import { INK, inked, softShadow } from './toon.ts';
-import { drawText, measure } from './lettering.ts';
-
-/** Speech balloon: rounded cloud of text with a tail pointing at the speaker. */
-export function speechBalloon(cv: Canvas, cx: number, cy: number, lines: string[], size: number, tail: [number, number], seed = 1): void {
-  const lead = size * 1.5;
-  const w = Math.max(...lines.map((l) => measure(l, size))) + size * 2.2;
-  const h = lines.length * lead + size * 1.2;
-  const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
-  const bal = blob([
-    cx, y0 - 6, x1 - w * 0.12, y0 + 2, x1 + 8, cy - h * 0.1, x1 - 4, y1 - h * 0.12,
-    cx + w * 0.18, y1 + 4, tail[0] + 20, y1 + 2, tail[0], tail[1], tail[0] - 4, y1 + 4,
-    x0 + w * 0.12, y1 - 2, x0 - 8, cy + h * 0.06, x0 + w * 0.1, y0 + 4,
-  ], 0.85);
-  softShadow(cv, [bal.map((v, i) => v + (i & 1 ? 7 : 6))], 6, 0.3);
-  inked(cv, bal, hex('#fffdf6'), 5, INK, seed);
-  lines.forEach((l, i) => {
-    const y = y0 + size * 0.6 + lead * i + size * 1.1;
-    drawText(cv, l, cx, y, { size, color: INK, align: 'center', seed: seed * 7 + i });
-  });
-}
+import { drawText } from './lettering.ts';
 
 /** A four-point "innocence" twinkle, the cartoon shorthand for butter-wouldn't-melt. */
 export function sparkle(cv: Canvas, x: number, y: number, r: number): void {
   const k = r * 0.22;
   const star = [x, y - r, x + k, y - k, x + r, y, x + k, y + k, x, y + r, x - k, y + k, x - r, y, x - k, y - k];
   inked(cv, star, hex('#fff6c4'), Math.max(1.6, r * 0.09));
+}
+
+/**
+ * A whistled music note (single eighth, or a beamed pair) with a pale halo so it
+ * reads against the wall: the innocent-whistle cartoon shorthand.
+ */
+export function whistleNote(cv: Canvas, x: number, y: number, s: number, pair = false, tilt = 0): void {
+  const heads: [number, number][] = pair ? [[x, y], [x + 30 * s, y - 8 * s]] : [[x, y]];
+  const shapes = (grow: number) => {
+    const p = heads.map(([hx, hy]) => ellipse(hx, hy, 11 * s + grow, 8 * s + grow, -0.4 + tilt));
+    for (const [hx, hy] of heads) p.push(...stroke([hx + 9.5 * s, hy - 3 * s, hx + 9.5 * s, hy - 46 * s], 4.2 * s + grow * 2));
+    if (pair) {
+      const [[ax, ay], [bx, by]] = heads;
+      p.push(...stroke([ax + 9.5 * s, ay - 46 * s, bx + 9.5 * s, by - 46 * s], 9 * s + grow * 2));
+    } else {
+      p.push(...stroke(curve([x + 9.5 * s, y - 46 * s, x + 22 * s, y - 36 * s, x + 25 * s, y - 20 * s]), (t) => (6 * (1 - t) + 2) * s + grow * 2));
+    }
+    return p;
+  };
+  cv.fill(shapes(5 * s), hex('#fffdf2'), 0.85);
+  cv.fill(shapes(0), INK);
 }
 
 /** A folded yellow crime-scene evidence marker with a letter on it. */

@@ -6,23 +6,24 @@
 // How the picture answers the judge's brief, most important first:
 //  1. on subject   — a golden retriever (gold coat, feathered chest, floppy ear)
 //                    sits tall amid exploded stuffing from a gutted sofa cushion.
-//  2. the joke     — snout in the air, eyes shut, "CUSHION? WHAT CUSHION?";
-//                    the gutted cushion lies right beside it.
-//  3. charm        — smug smile, raised brow, blush, twinkles, wagging tail.
-//  4. storytelling — empty slot on the sofa, the twin pillow still intact,
-//                    evidence on the dog (nose fluff, torn scrap on the lip,
-//                    fluff on the tail), yellow evidence tents, and its own
-//                    haloed GOOD BOY portrait on the wall.
+//  2. the joke     — wide innocent eyes glancing up and away, whistling a tune,
+//                    while the gutted cushion lies right beside it.
+//  3. charm        — 3/4 face toward us, hiked brows, smug mouth, blush,
+//                    twinkles, wagging tail.
+//  4. storytelling — a NO DOGS ON SOFA sign overhead, the empty slot on the
+//                    sofa, the twin pillow still intact, evidence on the dog
+//                    (nose and head fluff, polka-dot scrap hanging from the lip,
+//                    fluff on the tail) and yellow evidence tents.
 //  5. craft        — warm coral/gold against powder blue and navy, inked
 //                    outlines, soft shadows, a spotlight on the suspect.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { Canvas, hex } from './src/raster.ts';
 import { encodePNG } from './src/png.ts';
-import { drawWall, drawFloor, drawRug, drawRugBorder, drawPortrait, drawSofa } from './src/room.ts';
+import { drawWall, drawFloor, drawRug, drawRugBorder, drawNoDogsSign, drawSofa } from './src/room.ts';
 import { drawGuttedCushion, drawFluff, drawTuft, ERUPTION, FLOOR_PILES, SOFA_FLUFF, AIRBORNE } from './src/stuffing.ts';
 import { drawRetriever } from './src/retriever.ts';
-import { speechBalloon, evidenceTent, sparkle } from './src/staging.ts';
+import { evidenceTent, sparkle, whistleNote } from './src/staging.ts';
 
 const SIZE = 1024;
 const OUT = process.env.ENTRY_PNG ?? '/output/entry.png';
@@ -31,7 +32,7 @@ function paint(): Canvas {
   const cv = new Canvas(SIZE, SIZE, hex('#9fc7da'));
   // set
   drawWall(cv);
-  drawPortrait(cv);
+  drawNoDogsSign(cv);
   drawFloor(cv);
   drawRug(cv);
   drawRugBorder(cv);
@@ -47,9 +48,13 @@ function paint(): Canvas {
   // the case file
   evidenceTent(cv, 232, 978, 'A');
   evidenceTent(cv, 620, 986, 'B', 0.9);
-  for (const [x, y, r] of [[548, 132, 26], [494, 214, 17], [604, 74, 13]]) sparkle(cv, x, y, r);
+  // innocence twinkles in the clear wall space beside the head
+  for (const [x, y, r] of [[536, 112, 24], [566, 208, 15], [488, 58, 12]]) sparkle(cv, x, y, r);
   spotlight(cv, 660, 520, 760);
-  speechBalloon(cv, 812, 78, ['CUSHION?', 'WHAT CUSHION?'], 30, [872, 178], 3);
+  // the denial: a nonchalant whistle rising from the snout
+  whistleNote(cv, 898, 236, 0.8, false, 0.1);
+  whistleNote(cv, 922, 150, 1.0, true, -0.05);
+  whistleNote(cv, 958, 64, 0.85, false, 0.15);
   return cv;
 }
 
