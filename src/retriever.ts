@@ -51,7 +51,7 @@ export function drawRetriever(cv: Canvas): void {
   /* ---------- torso: pear-shaped, wide at the haunches, chest pushed forward ---------- */
   const torsoCore = blob(X([
     598, 330, 552, 384, 512, 470, 484, 580, 468, 700, 470, 800, 494, 874, 560, 906,
-    730, 906, 800, 890, 826, 820, 812, 720, 786, 640, 772, 560, 780, 470, 770, 400, 724, 350,
+    730, 906, 800, 890, 826, 820, 814, 720, 796, 640, 790, 560, 802, 470, 786, 396, 730, 350,
   ]), 0.9);
   const torso = furry(torsoCore, 6, 5, [[0.1, 0.34]], 11);
   inked(cv, torso, radial(560 + OX, 450, 520, [[0, GOLD.light], [0.55, GOLD.base], [1, GOLD.shade]]), 5, INK, 4);
@@ -73,8 +73,8 @@ export function drawRetriever(cv: Canvas): void {
   inked(cv, farLeg, linear(636 + OX, 0, 692 + OX, 0, [[0, GOLD.base], [1, GOLD.shade]]), 4.2, INK, 3);
 
   /* ---------- cream chest bib, puffed out proudly ---------- */
-  const bibCore = blob(X([716, 352, 770, 400, 796, 480, 790, 580, 760, 680, 700, 726, 640, 690, 620, 590, 628, 490, 660, 410]), 0.9);
-  const bib = furry(bibCore, 13, 12, [[0.1, 0.95]], 15);
+  const bibCore = blob(X([716, 352, 782, 398, 816, 480, 808, 580, 772, 680, 704, 730, 640, 692, 620, 590, 628, 490, 660, 410]), 0.9);
+  const bib = furry(bibCore, 17, 12, [[0.1, 0.95]], 15);
   inked(cv, bib, radial(700 + OX, 480, 260, [[0, GOLD.cream], [0.6, GOLD.pale], [1, GOLD.light]]), 4, INK, 7);
   clipped(cv, [bib], () => {
     softPaint(cv, [ellipse(790 + OX, 560, 46, 160)], 24, GOLD.light, 0.55);
@@ -91,6 +91,15 @@ export function drawRetriever(cv: Canvas): void {
     inked(cv, paw, linear(0, py - 18, 0, py + 16, [[0, GOLD.light], [1, GOLD.base]]), 4.2, INK, px);
     for (const k of [-0.35, 0.05, 0.42]) ink(cv, [px + rx * k, py + 13, px + rx * k + 1, py - 1], 2.4);
   }
+
+  /* ---------- teal collar with a gold tag, tucked under the raised chin ---------- */
+  const band = curve(X([566, 404, 640, 430, 720, 432, 790, 410]));
+  cv.fill(stroke(band, 30), INK);
+  cv.fill(stroke(band, 22), linear(0, 400, 0, 440, [[0, hex('#3fb7a8')], [1, hex('#1f7f78')]]));
+  line(cv, X([600, 414, 660, 430, 730, 428]), 2.2, hex('#8fe0d4'));
+  ink(cv, [716, 438, 718, 452], 2.6);
+  inked(cv, ellipse(718 + OX, 466, 15, 15), radial(712 + OX, 460, 20, [[0, hex('#ffe9a0')], [1, hex('#d79b2a')]]), 3);
+  cv.fill([ellipse(714 + OX, 461, 4, 3)], hex('#fffbe8'), 0.9);
 
   /* ---------- head: broad skull, blocky retriever muzzle, snout in the air ---------- */
   // The head group is drawn in its own frame, scaled up about the jaw so the
@@ -121,15 +130,18 @@ export function drawRetriever(cv: Canvas): void {
   hink([868, 258, 842, 284, 810, 304, 784, 316], 3.4);
   hink([784, 316, 772, 310, 770, 298], 3.2);
   // the evidence: a scrap of polka-dot fabric caught at the lip
-  const scrap = Hm([786, 312, 810, 314, 818, 346, 800, 360, 796, 342, 784, 350, 782, 328]);
-  inked(cv, scrap, SOFA.coral, 2.6, INK, 17);
-  clipped(cv, [scrap], () => polkaDots(cv, hx(770), hy(300), hx(825), hy(365), 15, 3.4, SOFA.dot));
+  // (a ragged torn rag dangling from the mouth corner, stuffing still clinging)
+  const scrap = Hm([776, 306, 794, 310, 800, 326, 808, 334, 800, 344, 806, 360, 794, 366, 790, 352, 780, 362, 776, 346, 768, 340, 772, 324]);
+  inked(cv, scrap, linear(hx(770), hy(306), hx(806), hy(366), [[0, SOFA.light], [1, SOFA.shade]]), 2.6, INK, 17);
+  clipped(cv, [scrap], () => polkaDots(cv, hx(760), hy(296), hx(815), hy(370), 15, 3.4, SOFA.dot));
+  drawFluff(cv, [{ x: hx(770), y: hy(318), r: 11, seed: 58, flat: 0.8 }], { edgeW: 1.8 });
+  hink([800, 364, 802, 378, 797, 390], 1.4, hex('#f5d9c4'));
   // blush on the cheek
   softPaint(cv, [ellipse(hx(752), hy(292), 24, 13, -0.3)], 8, hex('#f08a7a'), 0.45);
   // closed eye: a contented arc with lashes, under a high innocent brow
   hink([680, 272, 698, 258, 718, 256, 732, 266], 4.4);
   for (const [x, y, dx, dy] of [[684, 268, -9, 6], [692, 262, -7, 9], [702, 258, -3, 10]]) hink([x, y, x + dx, y + dy], 2.2, INK, false);
-  hink([672, 232, 692, 218, 716, 216, 736, 226], 3.6, GOLD.deep);
+  hink([670, 230, 688, 214, 712, 210, 734, 220], 4, INK);
   // floppy ear with a wavy feathered edge
   const earCore = blob(Hm([590, 232, 646, 236, 678, 296, 684, 376, 664, 440, 622, 458, 586, 424, 574, 346, 576, 278]), 0.9);
   const ear = furry(earCore, 10, 31, [[0.3, 0.85]], 12);

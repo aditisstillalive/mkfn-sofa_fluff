@@ -9,7 +9,7 @@ import { encodePNG } from './src/png.ts';
 import { drawWall, drawFloor, drawRug, drawRugBorder, drawPortrait, drawSofa } from './src/room.ts';
 import { drawGuttedCushion, drawFluff, drawTuft, ERUPTION, FLOOR_PILES, SOFA_FLUFF, AIRBORNE } from './src/stuffing.ts';
 import { drawRetriever } from './src/retriever.ts';
-import { speechBalloon, evidenceTent } from './src/staging.ts';
+import { speechBalloon, evidenceTent, sparkle } from './src/staging.ts';
 
 const SIZE = 1024;
 const OUT = process.env.ENTRY_PNG ?? '/output/entry.png';
@@ -34,8 +34,20 @@ function paint(): Canvas {
   // the case file
   evidenceTent(cv, 232, 978, 'A');
   evidenceTent(cv, 620, 986, 'B', 0.9);
+  for (const [x, y, r] of [[548, 132, 26], [494, 214, 17], [604, 74, 13]]) sparkle(cv, x, y, r);
+  spotlight(cv, 660, 520, 760);
   speechBalloon(cv, 812, 78, ['CUSHION?', 'WHAT CUSHION?'], 30, [872, 178], 3);
   return cv;
+}
+
+/** Darken the corners a touch so the eye lands on the proud suspect. */
+function spotlight(cv: Canvas, cx: number, cy: number, r: number): void {
+  for (let y = 0; y < cv.H; y++) for (let x = 0; x < cv.W; x++) {
+    const d = Math.hypot(x - cx, (y - cy) * 0.9) / r;
+    const k = d < 0.55 ? 1 : 1 - Math.min(0.28, (d - 0.55) * 0.42);
+    const o = (y * cv.W + x) * 3;
+    cv.px[o] *= k; cv.px[o + 1] *= k; cv.px[o + 2] *= k * 1.02;
+  }
 }
 
 function toBytes(cv: Canvas): Uint8Array {

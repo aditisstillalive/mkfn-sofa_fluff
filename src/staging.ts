@@ -23,6 +23,13 @@ export function speechBalloon(cv: Canvas, cx: number, cy: number, lines: string[
   });
 }
 
+/** A four-point "innocence" twinkle, the cartoon shorthand for butter-wouldn't-melt. */
+export function sparkle(cv: Canvas, x: number, y: number, r: number): void {
+  const k = r * 0.22;
+  const star = [x, y - r, x + k, y - k, x + r, y, x + k, y + k, x, y + r, x - k, y + k, x - r, y, x - k, y - k];
+  inked(cv, star, hex('#fff6c4'), Math.max(1.6, r * 0.09));
+}
+
 /** A folded yellow crime-scene evidence marker with a letter on it. */
 export function evidenceTent(cv: Canvas, x: number, y: number, letter: string, s = 1): void {
   const w = 44 * s, h = 46 * s;

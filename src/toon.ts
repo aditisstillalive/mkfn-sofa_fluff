@@ -34,7 +34,7 @@ export function furry(poly: Poly, tuft: number, seed: number, ranges: [number, n
     L.push(L[i - 1] + Math.hypot(poly[2 * j] - poly[2 * i - 2], poly[2 * j + 1] - poly[2 * i - 1]));
   }
   const total = L[n];
-  const step = spacing || tuft * 1.15;
+  const step = Math.max(spacing, tuft * 2.3);
   const R = rng(seed);
   // signed area tells which side is outward
   let area = 0;
@@ -52,20 +52,27 @@ export function furry(poly: Poly, tuft: number, seed: number, ranges: [number, n
   };
   const inRange = (t: number) => ranges.some(([a, b]) => t >= a && t <= b);
   const out: Poly = [];
-  for (let d = 0; d < total; d += step) {
+  let st = step;
+  for (let d = 0; d < total; d += st) {
     const t = d / total;
-    const [x, y, nx, ny] = at(d);
+    const [x, y] = at(d);
     out.push(x, y);
-    if (inRange(t)) {
-      const h = tuft * (0.55 + R() * 0.7);
-      const lean = (R() - 0.3) * 0.9; // tufts lean one way, like brushed fur
-      const [mx, my, mnx, mny] = at(d + step * 0.55);
+    // irregular locks: varied width and height, with the odd smooth gap
+    st = step * (0.65 + R() * 0.8);
+    if (inRange(t) && R() > 0.18) {
+      // one lock of fur: rises along the edge, tip combed back
+      const h = tuft * (0.55 + R() * 0.95);
+      const lean = 0.45 + R() * 0.6;
+      const [mx, my, mnx, mny] = at(d + st * 0.78);
       const tx = -mny, ty = mnx;
       out.push(mx + mnx * h + tx * h * lean, my + mny * h + ty * h * lean);
+    } else {
+      const [mx, my] = at(d + st * 0.5);
+      out.push(mx, my);
     }
   }
-  // round the tufts into soft scallops: fur, not a saw blade
-  return blob(out, 0.75);
+  // soften the joins but keep the lock tips pointed: brushed fur, not a saw blade
+  return blob(out, 0.8);
 }
 
 /** Soft blurred shadow of shapes, multiplied into the canvas. */
