@@ -42,11 +42,14 @@ export function drawRetriever(cv: Canvas): void {
   /* ---------- floor shadow ---------- */
   softShadow(cv, [ellipse(650 + OX, 906, 240, 34)], 14, 0.6);
 
-  /* ---------- tail: a feathered plume swept left toward the crime scene ---------- */
-  const tailCore = blob(X([520, 860, 470, 884, 420, 892, 372, 884, 338, 862, 350, 852, 392, 860, 440, 852, 490, 836]), 0.9);
-  const tail = furry(tailCore, 14, 77, [[0.05, 0.6]], 13);
-  inked(cv, tail, linear(340 + OX, 0, 520 + OX, 0, [[0, GOLD.pale], [1, GOLD.base]]), 4.2, INK, 2);
-  clipped(cv, [tail], () => furTexture(cv, [330, 830, 530, 900], 40, [-1, 0.1], [GOLD.light, GOLD.shade], 78, 24));
+  /* ---------- tail: a feathered plume raised high, wagging (guilty dogs wag) ---------- */
+  const tailCore = blob(X([520, 870, 462, 846, 420, 800, 396, 742, 392, 690, 404, 664, 420, 690, 434, 744, 468, 790, 530, 820]), 0.9);
+  const tail = furry(tailCore, 15, 77, [[0.08, 0.52]], 14);
+  inked(cv, tail, linear(400 + OX, 680, 520 + OX, 860, [[0, GOLD.pale], [0.5, GOLD.light], [1, GOLD.base]]), 4.2, INK, 2);
+  clipped(cv, [tail], () => furTexture(cv, [380, 660, 530, 880], 50, [-0.5, -1], [GOLD.light, GOLD.shade], 78, 24));
+  // wag marks
+  ink(cv, [376, 676, 364, 700, 366, 726], 3.4);
+  ink(cv, [352, 664, 338, 694, 342, 728], 3);
 
   /* ---------- torso: pear-shaped, wide at the haunches, chest pushed forward ---------- */
   const torsoCore = blob(X([
@@ -155,7 +158,7 @@ export function drawRetriever(cv: Canvas): void {
   drawFluff(cv, [{ x: hx(872), y: hy(188), r: 20, seed: 51, flat: 0.8 }], { edgeW: 2 });
   drawFluff(cv, [{ x: hx(630), y: hy(196), r: 25, seed: 52, flat: 0.7 }], { edgeW: 2 });
   drawFluff(cv, [
-    { x: 350 + OX, y: 862, r: 20, seed: 57 },
+    { x: 404 + OX, y: 676, r: 19, seed: 57 },
     { x: 630 + OX, y: 448, r: 13, seed: 53 },
     { x: 750 + OX, y: 600, r: 14, seed: 54 },
     { x: 748 + OX, y: 884, r: 15, seed: 55 },
